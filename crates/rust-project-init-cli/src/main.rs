@@ -82,8 +82,6 @@ fn main() -> Result<()> {
 
             // Show preview
             preview::preview_generation(&config)?;
-
-            // Generate
             generate_project(&Generator::new(), &config, false)?;
         }
 

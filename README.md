@@ -2,7 +2,7 @@
 
 Generate Rust project templates with consistent structure and best practices.
 
-> **Version:** 0.2.0 — Interactive mode, dry-run, and better CLI experience
+> **Version:** 0.3.0 — 7 templates, covering simple to complex architectures
 
 ## Features
 
@@ -66,11 +66,14 @@ rust-project-init generate --help
 | Template | Status | Description |
 |----------|--------|-------------|
 | `basic` | ✓ Available | Minimal Rust application with main.rs and Cargo.toml |
-| `cli` | Planned | CLI application with argument parsing |
-| `rest-api` | Planned | REST API with Axum |
-| `library` | Planned | Rust library crate |
+| `cli` | ✓ Available | CLI application with argument parsing and subcommands |
+| `library` | ✓ Available | Rust library crate with public API and documentation |
+| `rest-api` | ✓ Available | REST API server with Axum, routing, and health checks |
+| `workspace` | ✓ Available | Multi-crate workspace with shared dependencies |
+| `clean-architecture` | ✓ Available | Layered architecture with domain, application, and infrastructure |
+| `modular-monolith` | ✓ Available | Monolithic app with domain-based module separation |
 
-See [templates/basic/TEMPLATE.md](templates/basic/TEMPLATE.md) for detailed documentation of the basic template.
+See template documentation in `templates/<template-name>/TEMPLATE.md` for detailed information.
 
 ## Command Reference
 

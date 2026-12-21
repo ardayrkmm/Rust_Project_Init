@@ -41,11 +41,67 @@ fn preview_basic_template(config: &GeneratorConfig, term: &Term) -> anyhow::Resu
     let dest = &config.destination;
     
     term.write_line(&format!("  {} {}/", style("📁").cyan(), dest.display()))?;
-    term.write_line(&format!("    {} Cargo.toml", style("📄").green()))?;
-    term.write_line(&format!("    {} README.md", style("📄").green()))?;
-    term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
-    term.write_line(&format!("    {} src/", style("📁").cyan()))?;
-    term.write_line(&format!("      {} main.rs", style("📄").green()))?;
+    
+    match config.template_id.as_str() {
+        "basic" => {
+            term.write_line(&format!("    {} Cargo.toml", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} main.rs", style("📄").green()))?;
+        }
+        "cli" => {
+            term.write_line(&format!("    {} Cargo.toml (with clap)", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} main.rs (CLI app)", style("📄").green()))?;
+        }
+        "library" => {
+            term.write_line(&format!("    {} Cargo.toml", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} lib.rs (public API)", style("📄").green()))?;
+        }
+        "rest-api" => {
+            term.write_line(&format!("    {} Cargo.toml (with Axum)", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} main.rs (REST API server)", style("📄").green()))?;
+        }
+        "workspace" => {
+            term.write_line(&format!("    {} Cargo.toml (workspace)", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} crates/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} core/ (library)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} cli/ (binary)", style("📁").cyan()))?;
+        }
+        "clean-architecture" => {
+            term.write_line(&format!("    {} Cargo.toml", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} domain/ (entities, interfaces)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} application/ (use cases)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} infrastructure/ (implementations)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} main.rs", style("📄").green()))?;
+        }
+        "modular-monolith" => {
+            term.write_line(&format!("    {} Cargo.toml", style("📄").green()))?;
+            term.write_line(&format!("    {} README.md", style("📄").green()))?;
+            term.write_line(&format!("    {} .gitignore", style("📄").green()))?;
+            term.write_line(&format!("    {} src/", style("📁").cyan()))?;
+            term.write_line(&format!("      {} users/ (user module)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} orders/ (order module)", style("📁").cyan()))?;
+            term.write_line(&format!("      {} main.rs", style("📄").green()))?;
+        }
+        _ => {
+            term.write_line(&format!("    {} Unknown template structure", style("⚠").yellow()))?;
+        }
+    }
     
     Ok(())
 }

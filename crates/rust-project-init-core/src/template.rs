@@ -58,6 +58,36 @@ impl TemplateRegistry {
                 "Basic Application",
                 "A minimal Rust application with main.rs and Cargo.toml",
             ),
+            Template::new(
+                "cli",
+                "CLI Application",
+                "Command-line application with argument parsing and configuration",
+            ),
+            Template::new(
+                "library",
+                "Library",
+                "Rust library crate with public API and documentation",
+            ),
+            Template::new(
+                "rest-api",
+                "REST API",
+                "REST API server with Axum, routing, and health checks",
+            ),
+            Template::new(
+                "workspace",
+                "Cargo Workspace",
+                "Multi-crate workspace with shared dependencies",
+            ),
+            Template::new(
+                "clean-architecture",
+                "Clean Architecture",
+                "Layered architecture with domain, application, and infrastructure",
+            ),
+            Template::new(
+                "modular-monolith",
+                "Modular Monolith",
+                "Monolithic application with domain-based module separation",
+            ),
         ];
 
         Self { templates }

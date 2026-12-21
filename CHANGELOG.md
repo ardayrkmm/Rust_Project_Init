@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2024-12-21
+
+### Added - Template Expansion
+- **6 new templates** for different project types and architectures:
+  - `cli` - Command-line application with Clap argument parsing
+  - `library` - Rust library crate with public API and doc tests
+  - `rest-api` - REST API server with Axum framework
+  - `workspace` - Multi-crate Cargo workspace
+  - `clean-architecture` - Layered architecture (domain/application/infrastructure)
+  - `modular-monolith` - Domain-based modular structure
+- Template documentation for all templates in `templates/<name>/TEMPLATE.md`
+- Template-specific preview in dry-run mode
+- Complete project structures with proper dependencies
+- Working examples for each template
+
+### Changed
+- Preview function now shows template-specific file structures
+- Updated README with all 7 available templates
+- Enhanced template registry with descriptions
+
+### Technical
+- 6 new template generator functions in core
+- Template-specific Cargo.toml with appropriate dependencies
+- Multi-file project generation (workspace, clean-architecture, modular-monolith)
+- Proper module structure for layered templates
+
+### Templates Details
+- **CLI**: clap 4.5 + anyhow, subcommand structure
+- **Library**: Pure stdlib, doc tests, public API
+- **REST API**: Axum 0.7 + tokio + serde, health check endpoint
+- **Workspace**: 2 crates (core lib + cli binary), shared dependencies
+- **Clean Architecture**: 3 layers with dependency inversion
+- **Modular Monolith**: 2 domain modules (users, orders) with services
+
 ## [0.2.0] - 2024-12-21
 
 ### Added - Better CLI Experience
@@ -70,6 +104,7 @@ Initial MVP release.
 - Phase 2: Complete (T-020, T-021, T-022, T-023)
 - Phase 3: Complete (T-030)
 
-[Unreleased]: https://github.com/yourusername/rust-project-init/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/yourusername/rust-project-init/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/yourusername/rust-project-init/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/yourusername/rust-project-init/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/yourusername/rust-project-init/releases/tag/v0.1.0

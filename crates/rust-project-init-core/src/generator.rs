@@ -73,6 +73,12 @@ impl Generator {
         // Generate project based on template
         match template.id.as_str() {
             "basic" => self.generate_basic_template(config)?,
+            "cli" => self.generate_cli_template(config)?,
+            "library" => self.generate_library_template(config)?,
+            "rest-api" => self.generate_rest_api_template(config)?,
+            "workspace" => self.generate_workspace_template(config)?,
+            "clean-architecture" => self.generate_clean_architecture_template(config)?,
+            "modular-monolith" => self.generate_modular_monolith_template(config)?,
             _ => {
                 return Err(Error::TemplateValidationFailed(format!(
                     "Template '{}' is not implemented",
@@ -184,6 +190,931 @@ cargo test
 Cargo.lock
 "#
         .to_string()
+    }
+
+    /// Generate CLI template
+    fn generate_cli_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        // Cargo.toml with clap
+        let cargo_toml = format!(
+            r#"[package]
+name = "{}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+clap = {{ version = "4.5", features = ["derive"] }}
+anyhow = "1.0"
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        // Create src directory
+        let src_dir = dest.join("src");
+        fs::create_dir_all(&src_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        // main.rs with CLI structure
+        let main_rs = format!(
+            r#"//! {} - Command Line Application
+
+use clap::{{Parser, Subcommand}};
+
+#[derive(Parser)]
+#[command(name = "{}")]
+#[command(version)]
+#[command(about = "A CLI application", long_about = None)]
+struct Cli {{
+    #[command(subcommand)]
+    command: Option<Commands>,
+}}
+
+#[derive(Subcommand)]
+enum Commands {{
+    /// Run the main operation
+    Run {{
+        /// Input file path
+        #[arg(short, long)]
+        input: Option<String>,
+    }},
+}}
+
+fn main() -> anyhow::Result<()> {{
+    let cli = Cli::parse();
+
+    match cli.command {{
+        Some(Commands::Run {{ input }}) => {{
+            if let Some(path) = input {{
+                println!("Processing: {{}}", path);
+            }} else {{
+                println!("No input provided");
+            }}
+            Ok(())
+        }}
+        None => {{
+            println!("Use --help for usage information");
+            Ok(())
+        }}
+    }}
+}}
+
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn test_basic() {{
+        assert_eq!(2 + 2, 4);
+    }}
+}}
+"#,
+            config.project_name, config.project_name
+        );
+        self.write_file(&src_dir.join("main.rs"), &main_rs)?;
+
+        // README
+        let readme = format!(
+            r#"# {}
+
+A command-line application built with Rust.
+
+## Usage
+
+```bash
+{} run --input <file>
+```
+
+## Building
+
+```bash
+cargo build --release
+```
+
+## Running
+
+```bash
+cargo run -- run --input example.txt
+```
+
+## Testing
+
+```bash
+cargo test
+```
+"#,
+            config.project_name, config.project_name
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
+    }
+
+    /// Generate library template
+    fn generate_library_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        // Cargo.toml for library
+        let cargo_toml = format!(
+            r#"[package]
+name = "{}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        let src_dir = dest.join("src");
+        fs::create_dir_all(&src_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        // lib.rs with public API
+        let lib_rs = format!(
+            r#"//! {}
+//!
+//! A Rust library.
+
+/// Add two numbers
+///
+/// # Examples
+///
+/// ```
+/// use {}::add;
+/// assert_eq!(add(2, 2), 4);
+/// ```
+pub fn add(a: i32, b: i32) -> i32 {{
+    a + b
+}}
+
+#[cfg(test)]
+mod tests {{
+    use super::*;
+
+    #[test]
+    fn test_add() {{
+        assert_eq!(add(2, 2), 4);
+        assert_eq!(add(0, 0), 0);
+        assert_eq!(add(-1, 1), 0);
+    }}
+}}
+"#,
+            config.project_name,
+            config.project_name.replace('-', "_")
+        );
+        self.write_file(&src_dir.join("lib.rs"), &lib_rs)?;
+
+        let readme = format!(
+            r#"# {}
+
+A Rust library.
+
+## Usage
+
+Add this to your `Cargo.toml`:
+
+```toml
+[dependencies]
+{} = "0.1.0"
+```
+
+## Example
+
+```rust
+use {}::add;
+
+fn main() {{
+    let result = add(2, 2);
+    println!("Result: {{}}", result);
+}}
+```
+
+## Documentation
+
+```bash
+cargo doc --open
+```
+
+## Testing
+
+```bash
+cargo test
+```
+"#,
+            config.project_name, config.project_name, config.project_name.replace('-', "_")
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
+    }
+
+    /// Generate REST API template
+    fn generate_rest_api_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        let cargo_toml = format!(
+            r#"[package]
+name = "{}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = "0.7"
+tokio = {{ version = "1", features = ["full"] }}
+serde = {{ version = "1.0", features = ["derive"] }}
+serde_json = "1.0"
+tower = "0.4"
+tower-http = {{ version = "0.5", features = ["trace"] }}
+tracing = "0.1"
+tracing-subscriber = "0.3"
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        let src_dir = dest.join("src");
+        fs::create_dir_all(&src_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let main_rs = format!(
+            r#"//! {} - REST API
+
+use axum::{{
+    extract::State,
+    http::StatusCode,
+    response::Json,
+    routing::{{get, post}},
+    Router,
+}};
+use serde::{{Deserialize, Serialize}};
+use std::sync::Arc;
+use tower_http::trace::TraceLayer;
+
+#[derive(Clone)]
+struct AppState {{}}
+
+#[derive(Serialize)]
+struct HealthResponse {{
+    status: String,
+}}
+
+#[derive(Deserialize)]
+struct CreateItemRequest {{
+    name: String,
+}}
+
+#[derive(Serialize)]
+struct ItemResponse {{
+    id: u32,
+    name: String,
+}}
+
+#[tokio::main]
+async fn main() {{
+    tracing_subscriber::fmt::init();
+
+    let state = Arc::new(AppState {{}});
+
+    let app = Router::new()
+        .route("/health", get(health_check))
+        .route("/items", post(create_item))
+        .layer(TraceLayer::new_for_http())
+        .with_state(state);
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+        .await
+        .unwrap();
+
+    tracing::info!("Server running on http://127.0.0.1:3000");
+
+    axum::serve(listener, app).await.unwrap();
+}}
+
+async fn health_check() -> Json<HealthResponse> {{
+    Json(HealthResponse {{
+        status: "ok".to_string(),
+    }})
+}}
+
+async fn create_item(
+    State(_state): State<Arc<AppState>>,
+    Json(payload): Json<CreateItemRequest>,
+) -> (StatusCode, Json<ItemResponse>) {{
+    let item = ItemResponse {{
+        id: 1,
+        name: payload.name,
+    }};
+
+    (StatusCode::CREATED, Json(item))
+}}
+
+#[cfg(test)]
+mod tests {{
+    #[test]
+    fn test_basic() {{
+        assert_eq!(2 + 2, 4);
+    }}
+}}
+"#,
+            config.project_name
+        );
+        self.write_file(&src_dir.join("main.rs"), &main_rs)?;
+
+        let readme = format!(
+            r#"# {}
+
+REST API server built with Axum.
+
+## Running
+
+```bash
+cargo run
+```
+
+Server will start on http://127.0.0.1:3000
+
+## Endpoints
+
+- `GET /health` - Health check
+- `POST /items` - Create an item
+
+## Example
+
+```bash
+# Health check
+curl http://localhost:3000/health
+
+# Create item
+curl -X POST http://localhost:3000/items \
+  -H "Content-Type: application/json" \
+  -d '{{"name": "example"}}'
+```
+
+## Testing
+
+```bash
+cargo test
+```
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
+    }
+
+    /// Generate workspace template
+    fn generate_workspace_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        let cargo_toml = format!(
+            r#"[workspace]
+members = [
+    "crates/core",
+    "crates/cli",
+]
+
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+anyhow = "1.0"
+"#
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        // Create core crate
+        let core_dir = dest.join("crates/core");
+        fs::create_dir_all(&core_dir.join("src"))
+            .map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let core_cargo = format!(
+            r#"[package]
+name = "{}-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+"#,
+            config.project_name
+        );
+        self.write_file(&core_dir.join("Cargo.toml"), &core_cargo)?;
+
+        let core_lib = r#"//! Core library
+
+pub fn process() -> String {
+    "processed".to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_process() {
+        assert_eq!(process(), "processed");
+    }
+}
+"#;
+        self.write_file(&core_dir.join("src/lib.rs"), core_lib)?;
+
+        // Create CLI crate
+        let cli_dir = dest.join("crates/cli");
+        fs::create_dir_all(&cli_dir.join("src"))
+            .map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let cli_cargo = format!(
+            r#"[package]
+name = "{}"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+{}-core = {{ path = "../core" }}
+anyhow.workspace = true
+"#,
+            config.project_name, config.project_name
+        );
+        self.write_file(&cli_dir.join("Cargo.toml"), &cli_cargo)?;
+
+        let cli_main = format!(
+            r#"//! CLI application
+
+use {}_core::process;
+
+fn main() {{
+    println!("Result: {{}}", process());
+}}
+"#,
+            config.project_name.replace('-', "_")
+        );
+        self.write_file(&cli_dir.join("src/main.rs"), &cli_main)?;
+
+        let readme = format!(
+            r#"# {}
+
+A Cargo workspace with multiple crates.
+
+## Structure
+
+- `crates/core` - Core library
+- `crates/cli` - CLI application
+
+## Building
+
+```bash
+cargo build --workspace
+```
+
+## Running
+
+```bash
+cargo run -p {}
+```
+
+## Testing
+
+```bash
+cargo test --workspace
+```
+"#,
+            config.project_name, config.project_name
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
+    }
+
+    /// Generate clean architecture template
+    fn generate_clean_architecture_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        let cargo_toml = format!(
+            r#"[package]
+name = "{}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0"
+async-trait = "0.1"
+tokio = {{ version = "1", features = ["rt-multi-thread", "macros"] }}
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        let src_dir = dest.join("src");
+        fs::create_dir_all(&src_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        // Domain layer
+        let domain_dir = src_dir.join("domain");
+        fs::create_dir_all(&domain_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let domain_mod = r#"//! Domain layer - Business entities and logic
+
+pub mod entities;
+pub mod repositories;
+"#;
+        self.write_file(&domain_dir.join("mod.rs"), domain_mod)?;
+
+        let entities = r#"//! Domain entities
+
+#[derive(Debug, Clone)]
+pub struct User {
+    pub id: u32,
+    pub name: String,
+}
+
+impl User {
+    pub fn new(id: u32, name: String) -> Self {
+        Self { id, name }
+    }
+}
+"#;
+        self.write_file(&domain_dir.join("entities.rs"), entities)?;
+
+        let repositories = r#"//! Repository interfaces
+
+use crate::domain::entities::User;
+use async_trait::async_trait;
+
+#[async_trait]
+pub trait UserRepository {
+    async fn find_by_id(&self, id: u32) -> anyhow::Result<Option<User>>;
+    async fn save(&self, user: &User) -> anyhow::Result<()>;
+}
+"#;
+        self.write_file(&domain_dir.join("repositories.rs"), repositories)?;
+
+        // Application layer
+        let app_dir = src_dir.join("application");
+        fs::create_dir_all(&app_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let app_mod = r#"//! Application layer - Use cases
+
+pub mod use_cases;
+"#;
+        self.write_file(&app_dir.join("mod.rs"), app_mod)?;
+
+        let use_cases = r#"//! Use cases
+
+use crate::domain::entities::User;
+use crate::domain::repositories::UserRepository;
+
+pub struct GetUserUseCase<R: UserRepository> {
+    repository: R,
+}
+
+impl<R: UserRepository> GetUserUseCase<R> {
+    pub fn new(repository: R) -> Self {
+        Self { repository }
+    }
+
+    pub async fn execute(&self, id: u32) -> anyhow::Result<Option<User>> {
+        self.repository.find_by_id(id).await
+    }
+}
+"#;
+        self.write_file(&app_dir.join("use_cases.rs"), use_cases)?;
+
+        // Infrastructure layer
+        let infra_dir = src_dir.join("infrastructure");
+        fs::create_dir_all(&infra_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let infra_mod = r#"//! Infrastructure layer - Implementations
+
+pub mod repositories;
+"#;
+        self.write_file(&infra_dir.join("mod.rs"), infra_mod)?;
+
+        let repo_impl = r#"//! Repository implementations
+
+use crate::domain::entities::User;
+use crate::domain::repositories::UserRepository;
+use async_trait::async_trait;
+
+pub struct InMemoryUserRepository {
+    users: Vec<User>,
+}
+
+impl InMemoryUserRepository {
+    pub fn new() -> Self {
+        Self { users: Vec::new() }
+    }
+}
+
+#[async_trait]
+impl UserRepository for InMemoryUserRepository {
+    async fn find_by_id(&self, id: u32) -> anyhow::Result<Option<User>> {
+        Ok(self.users.iter().find(|u| u.id == id).cloned())
+    }
+
+    async fn save(&self, _user: &User) -> anyhow::Result<()> {
+        Ok(())
+    }
+}
+"#;
+        self.write_file(&infra_dir.join("repositories.rs"), repo_impl)?;
+
+        // Main
+        let main_rs = format!(
+            r#"//! {} - Clean Architecture
+
+mod domain;
+mod application;
+mod infrastructure;
+
+use application::use_cases::GetUserUseCase;
+use infrastructure::repositories::InMemoryUserRepository;
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {{
+    let repository = InMemoryUserRepository::new();
+    let use_case = GetUserUseCase::new(repository);
+
+    match use_case.execute(1).await? {{
+        Some(user) => println!("Found user: {{:?}}", user),
+        None => println!("User not found"),
+    }}
+
+    Ok(())
+}}
+"#,
+            config.project_name
+        );
+        self.write_file(&src_dir.join("main.rs"), &main_rs)?;
+
+        let readme = format!(
+            r#"# {}
+
+Clean Architecture application with layered design.
+
+## Architecture
+
+```
+src/
+├── domain/           # Business entities and interfaces
+├── application/      # Use cases and application logic
+├── infrastructure/   # External concerns (DB, API, etc)
+└── main.rs          # Entry point
+```
+
+## Layers
+
+- **Domain**: Core business logic, entities, repository interfaces
+- **Application**: Use cases that orchestrate domain logic
+- **Infrastructure**: Implementation details (database, HTTP, etc)
+
+## Dependency Rule
+
+Dependencies point inward:
+- Infrastructure → Application → Domain
+- Domain has no dependencies on outer layers
+
+## Running
+
+```bash
+cargo run
+```
+
+## Testing
+
+```bash
+cargo test
+```
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
+    }
+
+    /// Generate modular monolith template
+    fn generate_modular_monolith_template(&self, config: &GeneratorConfig) -> Result<()> {
+        let dest = &config.destination;
+
+        let cargo_toml = format!(
+            r#"[package]
+name = "{}"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1.0"
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("Cargo.toml"), &cargo_toml)?;
+
+        let src_dir = dest.join("src");
+        fs::create_dir_all(&src_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        // Users module
+        let users_dir = src_dir.join("users");
+        fs::create_dir_all(&users_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let users_mod = r#"//! Users module
+
+pub mod domain;
+pub mod service;
+
+pub use service::UserService;
+"#;
+        self.write_file(&users_dir.join("mod.rs"), users_mod)?;
+
+        let users_domain = r#"//! User domain model
+
+#[derive(Debug, Clone)]
+pub struct User {
+    pub id: u32,
+    pub name: String,
+}
+"#;
+        self.write_file(&users_dir.join("domain.rs"), users_domain)?;
+
+        let users_service = r#"//! User service
+
+use super::domain::User;
+
+pub struct UserService;
+
+impl UserService {
+    pub fn create_user(name: String) -> User {
+        User { id: 1, name }
+    }
+
+    pub fn get_user(id: u32) -> Option<User> {
+        if id == 1 {
+            Some(User {
+                id: 1,
+                name: "Example".to_string(),
+            })
+        } else {
+            None
+        }
+    }
+}
+"#;
+        self.write_file(&users_dir.join("service.rs"), users_service)?;
+
+        // Orders module
+        let orders_dir = src_dir.join("orders");
+        fs::create_dir_all(&orders_dir).map_err(|e| Error::DirectoryCreationFailed(e))?;
+
+        let orders_mod = r#"//! Orders module
+
+pub mod domain;
+pub mod service;
+
+pub use service::OrderService;
+"#;
+        self.write_file(&orders_dir.join("mod.rs"), orders_mod)?;
+
+        let orders_domain = r#"//! Order domain model
+
+#[derive(Debug, Clone)]
+pub struct Order {
+    pub id: u32,
+    pub user_id: u32,
+    pub total: f64,
+}
+"#;
+        self.write_file(&orders_dir.join("domain.rs"), orders_domain)?;
+
+        let orders_service = r#"//! Order service
+
+use super::domain::Order;
+
+pub struct OrderService;
+
+impl OrderService {
+    pub fn create_order(user_id: u32, total: f64) -> Order {
+        Order {
+            id: 1,
+            user_id,
+            total,
+        }
+    }
+
+    pub fn get_order(id: u32) -> Option<Order> {
+        if id == 1 {
+            Some(Order {
+                id: 1,
+                user_id: 1,
+                total: 99.99,
+            })
+        } else {
+            None
+        }
+    }
+}
+"#;
+        self.write_file(&orders_dir.join("service.rs"), orders_service)?;
+
+        // Main
+        let main_rs = format!(
+            r#"//! {} - Modular Monolith
+
+mod users;
+mod orders;
+
+use users::UserService;
+use orders::OrderService;
+
+fn main() {{
+    // Users module
+    let user = UserService::create_user("Alice".to_string());
+    println!("Created user: {{:?}}", user);
+
+    // Orders module
+    let order = OrderService::create_order(user.id, 99.99);
+    println!("Created order: {{:?}}", order);
+}}
+
+#[cfg(test)]
+mod tests {{
+    use super::*;
+
+    #[test]
+    fn test_user_service() {{
+        let user = UserService::get_user(1);
+        assert!(user.is_some());
+    }}
+
+    #[test]
+    fn test_order_service() {{
+        let order = OrderService::get_order(1);
+        assert!(order.is_some());
+    }}
+}}
+"#,
+            config.project_name
+        );
+        self.write_file(&src_dir.join("main.rs"), &main_rs)?;
+
+        let readme = format!(
+            r#"# {}
+
+Modular monolith with domain-based module separation.
+
+## Architecture
+
+```
+src/
+├── users/      # User management module
+│   ├── domain.rs
+│   ├── service.rs
+│   └── mod.rs
+├── orders/     # Order management module
+│   ├── domain.rs
+│   ├── service.rs
+│   └── mod.rs
+└── main.rs
+```
+
+## Module Guidelines
+
+- Each module is self-contained with its own domain and services
+- Modules communicate through well-defined public interfaces
+- Avoid cross-module dependencies where possible
+- Keep module boundaries clear
+
+## Running
+
+```bash
+cargo run
+```
+
+## Testing
+
+```bash
+cargo test
+```
+
+## Adding Modules
+
+1. Create new directory under `src/`
+2. Add `mod.rs` with module structure
+3. Define domain models and services
+4. Export public interface
+5. Add module declaration in `main.rs`
+"#,
+            config.project_name
+        );
+        self.write_file(&dest.join("README.md"), &readme)?;
+        self.write_file(&dest.join(".gitignore"), &self.render_gitignore())?;
+
+        Ok(())
     }
 
     /// Write file with error handling
