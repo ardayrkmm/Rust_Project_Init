@@ -1,0 +1,66 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test output
+/test-output/
+/generated-projects/
+
+# =============================================================================
+# Internal AI Agent files (Hermes) - NOT for public GitHub
+# =============================================================================
+
+# Agent instructions and workflow
+AGENTS.md
+
+# Agent skills directory
+.agents/
+
+# Internal development reports and planning
+MVP-REPORT.md
+VALIDATION.md
+
+# =============================================================================
+# Public documentation - ALLOWED for GitHub
+# =============================================================================
+# README.md
+# CHANGELOG.md
+# CONTRIBUTING.md
+# LICENSE-MIT
+# LICENSE-APACHE
+# PROJECT_SPEC.md
+# ARCHITECTURE.md
+# DECISIONS.md
+# TASKS.md
+# templates/**/*.md
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.cert
+credentials.json
+secrets.json
+config.local.*
+
+# Temporary and scratch files
+*.tmp
+*.temp
+scratch/
+notes/
+.scratch/
