@@ -1,0 +1,17 @@
+[package]
+name = "rust-project-init-core"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Core generator logic for rust-project-init"
+
+[dependencies]
+thiserror.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tempfile = "3.10"

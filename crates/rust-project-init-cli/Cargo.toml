@@ -1,0 +1,19 @@
+[package]
+name = "rust-project-init-cli"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "CLI for rust-project-init generator"
+
+[[bin]]
+name = "rust-project-init"
+path = "src/main.rs"
+
+[dependencies]
+rust-project-init-core = { path = "../rust-project-init-core" }
+clap.workspace = true
+anyhow.workspace = true
