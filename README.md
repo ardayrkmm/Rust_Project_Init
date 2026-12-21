@@ -2,14 +2,16 @@
 
 Generate Rust project templates with consistent structure and best practices.
 
-> Status: MVP v0.1.0 — Basic template available, CLI functional, tested on Windows/Linux/macOS
+> **Version:** 0.2.0 — Interactive mode, dry-run, and better CLI experience
 
-## Tujuan
+## Features
 
-Membantu developer membuat proyek Rust baru dengan struktur yang konsisten, dapat dipahami, dan dapat dikompilasi langsung. Proyek ini menyediakan:
-
-1. **CLI generator** untuk menghasilkan project dari command line
-2. **Template repository** (planned Phase 5) untuk GitHub template workflow
+✨ **Interactive Mode** — Guided project creation with prompts  
+🔍 **Dry Run** — Preview project structure before creating files  
+📋 **Template Info** — Detailed template documentation  
+✅ **Smart Validation** — Helpful error messages and suggestions  
+🎨 **Beautiful CLI** — Colorful output and clear formatting  
+⚡ **Fast & Safe** — Won't overwrite files without confirmation
 
 ## Quick Start
 
@@ -28,16 +30,29 @@ cargo install --path crates/rust-project-init-cli
 
 ### Usage
 
-**List available templates:**
+**Interactive mode (recommended for first-time users):**
 ```bash
-rust-project-init list
+rust-project-init new
 ```
 
-**Generate a new project:**
+**Non-interactive with arguments:**
 ```bash
-rust-project-init generate --name my_app --template basic --path ./my_app
-cd my_app
-cargo check
+rust-project-init generate --name my_app --template basic
+```
+
+**Preview before creating (dry-run):**
+```bash
+rust-project-init generate --name my_app --template basic --dry-run
+```
+
+**Show template details:**
+```bash
+rust-project-init info basic
+```
+
+**List all templates:**
+```bash
+rust-project-init list
 ```
 
 **Get help:**
@@ -51,26 +66,102 @@ rust-project-init generate --help
 | Template | Status | Description |
 |----------|--------|-------------|
 | `basic` | ✓ Available | Minimal Rust application with main.rs and Cargo.toml |
-| `cli` | Planned (Phase 4) | CLI application with argument parsing |
-| `rest-api` | Planned (Phase 4) | REST API with Axum |
-| `library` | Planned (Phase 4) | Rust library crate |
+| `cli` | Planned | CLI application with argument parsing |
+| `rest-api` | Planned | REST API with Axum |
+| `library` | Planned | Rust library crate |
 
 See [templates/basic/TEMPLATE.md](templates/basic/TEMPLATE.md) for detailed documentation of the basic template.
 
-## Features
+## Command Reference
 
-**MVP v0.1.0:**
-- ✓ Generate basic Rust projects
-- ✓ Project name validation (Cargo package rules)
-- ✓ Safe destination checking (won't overwrite existing files)
-- ✓ Generated projects pass `cargo check` and `cargo test`
-- ✓ Cross-platform (Linux, macOS, Windows)
-- ✓ Non-interactive CLI (automation-friendly)
+### `new` (Interactive Mode)
+```bash
+rust-project-init new
+```
+Launches interactive wizard with prompts for:
+- Project name (with validation)
+- Template selection
+- Destination path
+- Confirmation before generation
 
-**Planned (Post-MVP):**
-- Interactive mode with prompts (Phase 3)
-- Additional templates: CLI, REST API, library (Phase 4)
-- GitHub Template Repository integration (Phase 5)
+### `generate` (Non-Interactive)
+```bash
+rust-project-init generate [OPTIONS]
+```
+
+**Options:**
+- `-n, --name <NAME>` — Project name (required)
+- `-t, --template <TEMPLATE>` — Template to use (required)
+- `-p, --path <PATH>` — Destination path (default: `./<name>`)
+- `--dry-run` — Preview without creating files
+- `-f, --force` — Overwrite existing destination
+
+**Examples:**
+```bash
+# Basic usage
+rust-project-init generate --name my_app --template basic
+
+# Custom destination
+rust-project-init generate -n my_app -t basic -p ./projects/my_app
+
+# Preview only
+rust-project-init generate -n my_app -t basic --dry-run
+
+# Force overwrite
+rust-project-init generate -n my_app -t basic --force
+```
+
+### `list`
+```bash
+rust-project-init list
+```
+Display all available templates with descriptions and usage examples.
+
+### `info`
+```bash
+rust-project-init info <template>
+```
+Show detailed information about a specific template including:
+- Description and use cases
+- Generated file structure
+- Best practices
+- Limitations
+
+**Example:**
+```bash
+rust-project-init info basic
+```
+
+## Features in Detail
+
+### Interactive Mode
+- **Guided experience** for new users
+- **Validation** at each step
+- **Preview** before generation
+- **Confirmation** prompt
+- **Smart defaults** (destination = project name)
+
+### Dry Run
+- Preview exact file structure
+- See what will be created
+- No filesystem changes
+- Perfect for learning or verification
+
+### Error Handling
+- Clear error messages
+- Helpful suggestions
+- Validation feedback
+- Recovery instructions
+
+**Example error output:**
+```
+✗ Error:
+  Destination path already exists and is not empty
+
+💡 Tip:
+  Use --force to overwrite existing files
+  Or choose a different destination with --path
+```
 
 ## Project Structure
 
@@ -82,12 +173,8 @@ rust-project-init/
 ├── templates/
 │   └── basic/                    # Basic template documentation
 ├── docs/                         # Additional documentation
-├── AGENTS.md                     # Development guidelines
-├── ARCHITECTURE.md               # Architecture decisions
-├── DECISIONS.md                  # Technical decisions log
-├── PROJECT_SPEC.md               # Requirements specification
-├── TASKS.md                      # Implementation roadmap
-└── README.md                     # This file
+├── scripts/                      # Validation scripts
+└── [documentation files]
 ```
 
 ## Development

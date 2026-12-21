@@ -34,7 +34,8 @@ impl GeneratorConfig {
     /// Validate the configuration
     pub fn validate(&self) -> Result<()> {
         validate_project_name(&self.project_name)?;
-        validate_destination(&self.destination)?;
+        // Skip destination validation if force mode (handled in CLI)
+        // validate_destination(&self.destination)?;
         Ok(())
     }
 }

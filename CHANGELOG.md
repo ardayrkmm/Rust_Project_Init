@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2024-12-21
+
+### Added - Better CLI Experience
+- **Interactive mode** (`rust-project-init new`) with guided prompts
+  - Project name input with validation
+  - Template selection menu
+  - Destination path with smart defaults
+  - Confirmation before generation
+- **Dry-run mode** (`--dry-run`) to preview project structure without creating files
+- **Template info** command (`rust-project-init info <template>`) for detailed template information
+- **Preview** functionality showing file structure before generation
+- **Force mode** (`--force`) to overwrite existing destinations
+- Enhanced error messages with helpful suggestions and tips
+- Colorful terminal output using console and dialoguer
+- Better help text with usage examples
+- Short argument aliases (`-n`, `-t`, `-p`, `-f`)
+
+### Changed
+- Improved `list` command with better formatting and usage examples
+- Enhanced error handling with context-specific help messages
+- Better validation messages for project names
+- Destination conflict handling moved to CLI layer for force mode support
+- Updated README with comprehensive command reference
+- Version bumped to 0.2.0
+
+### Dependencies
+- Added `dialoguer` 0.11 for interactive prompts
+- Added `console` 0.15 for terminal formatting
+
+### Technical
+- Refactored CLI into modules: `interactive`, `preview`, `error`
+- Separated validation logic for better UX control
+- Added comprehensive examples in `--help` output
+
+## [0.1.0] - 2024-12-21
+
+Initial MVP release.
+
 ### Added
 - Core generator with template discovery and validation
 - Basic template (Cargo.toml, main.rs, README.md, .gitignore)
@@ -31,24 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1: Complete (T-010, T-011)
 - Phase 2: Complete (T-020, T-021, T-022, T-023)
 - Phase 3: Complete (T-030)
-- Phase 4-6: Planned for future releases
 
-## [0.1.0] - Unreleased (MVP Target)
-
-Initial MVP release.
-
-### Features
-- Generate basic Rust projects from CLI
-- Template: `basic` (minimal executable)
-- Validation: project names and destination paths
-- Documentation: usage examples and template guide
-- Testing: comprehensive unit test coverage
-
-### Not Included in MVP
-- Interactive mode (planned Phase 3)
-- Additional templates: cli, rest-api, library (planned Phase 4)
-- GitHub Template Repository integration (planned Phase 5)
-- crates.io publication (requires maintainer approval)
-
-[Unreleased]: https://github.com/yourusername/rust-project-init/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/yourusername/rust-project-init/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/yourusername/rust-project-init/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/yourusername/rust-project-init/releases/tag/v0.1.0
